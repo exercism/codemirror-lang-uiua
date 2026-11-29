@@ -1,54 +1,75 @@
-@top Program { statement* }
+@top Program { lines }
 
 @skip { whitespace | LineComment }
 
+lines { (statement? newline)* statement? }
+
 statement {
-  expression |
+  expression+ |
   Binding
 }
 
 expression {
   Array |
-  String | 
-  Char | 
+  term
+}
+
+term {
+  String |
+  Char |
   number |
-  Glyph |
+  Glyph Subscript? |
+  Identifier |
+  Placeholder |
+  Label |
   Inline
 }
 
 number { Integer | Floating | Fraction | SpecialNumber }
 
+Integer { integer }
+
+Floating { floating }
+
+Signature { "|" !signature (integer | floating) }
+
 Char { hexChar | unicodeChar | escapeChar | char }
 
-Binding { Identifier "←" Signature? expression }
+Binding { Identifier bindArrow Signature? expression* }
 
-Inline { "(" Signature? expression* ")" }
+bindArrow { "←" | "↚" }
+
+Inline { "(" Signature? (expression | newline | "|")* ")" }
 
 @precedence {
   // Define precedence if needed for underscore
-  underscore @left 
+  underscore @left,
+  // A "|" followed by a number at the start of a function is a signature
+  signature
 }
 
 Array {
-  "[" expression* "]" |
-  "{" expression* "}" |
-  expression (!underscore "_" expression)+
+  "[" (expression | newline | "|")* "]" |
+  "{" (expression | newline | "|")* "}" |
+  term (!underscore "_" term)+
 }
 
 @tokens {
-  whitespace { @whitespace+ }
+  whitespace { $[ \t\r]+ }
+  newline { "\n" }
   digit { @digit }
-  letter { @asciiLetter }
+  letter { @asciiLetter | $[α-ζθ-ορ-συ-ωΑ-Ω] }
   hex { @digit | $[a-fA-F] }
+  subscriptDigit { $[₀₁₂₃₄₅₆₇₈₉₋] }
 
-  Integer { "¯"? digit+ (("e" | "E") ("+" | "-")? digit+)? }
-  Floating { "¯"? digit+ "." digit+ }
+  integer { "¯"? digit+ (("e" | "E") ("+" | "-" | "¯")? digit+)? }
+  floating { "¯"? digit+ "." digit+ }
   Fraction { "¯"? digit+ "/" "¯"? digit+ }
   SpecialNumber { $[ηπτ∞] }
-  
+
   hexChar { "@\\x" hex hex}
   unicodeChar {"@\\u" (hex hex hex hex | "{" hex+ "}") }
-  escapeChar { "@\\" $[0nrtbfvs\\] }
+  escapeChar { "@\\" _ }
   char { "@" _ }
 
   Escape { "\\" _ }
@@ -56,13 +77,17 @@ Array {
   quotedString { "$"? '"' (!["\\] | Escape)* '"'}
   rawString { "$"? "$ " ![\n]*+ }
 
-  Glyph { $[◠⌵+⌝’⍤∠˜◡⋯∩□⊓⊸⍩⌈⑄⊛ℂ◇⊟◴∂♭⊙÷⍢↘.∵=⍖⬚⌕⊢¤:⌊∧⊃⋅≥>⊕∘⊗∫⍚⊂▽⊣⧻≤<ₙ⦷≍↥∊∈↧◿×¯¬≠⌅⤚⟜⤸⋕⊜⊡◌ⁿ⚂⇡/⍥☇↯⇌⍏↻⁅≡⊏△±∿⍆√\?\-⨬⊞↙⸮⍉◹⍣⧅°⍜◰⊚◫⤙] }
+  Glyph { $[%*+,\-./:;<=>?\\`¤¬¯°±×÷˙˜’⁅ⁿₑₙℂ↘↙↥↧↯↻⇌⇡∂∈∊∘√∠∧∨∩∪∫∵∿≍≠≡≤≥⊂⊃⊏⊓⊕⊗⊙⊚⊛⊜⊞⊟⊡⊢⊣⊥⊨⊸⋅⋉⋕⋯⌅⌈⌊⌕⌝⌵⍆⍉⍏⍖⍚⍜⍡⍢⍣⍤⍥⍩⑄□△▽◇◌◠◡◫◰◴◹◿☇♭⚂⚇⟜⤙⤚⤸⦷⧅⧆⧈⧋⧻⨂⨪⨬⨰⨱⬚⸮] }
 
-  Identifier { letter+ ("_"+ digit+)? }
+  Subscript { (subscriptDigit | $[⌞⌟])+ }
 
-  Signature { "|" digit+ ("." digit+)? }
+  Identifier { letter+ (subscriptDigit+ | "_"+ digit+)? ("!"+ | "‼"+)? }
 
-  @precedence { Identifier, Signature, Fraction, Floating, Integer, Glyph }
+  Placeholder { "^" digit* }
+
+  Label { "$" letter+ }
+
+  @precedence { Identifier, Fraction, floating, integer, Glyph }
 
   LineComment { "#" ![\n]* }
 }

@@ -16,3 +16,54 @@ Sha__256 ← "TODO"
 ==>
 
 Program(Binding(Identifier,Integer),Binding(Identifier,String))
+
+# Private
+
+Helper ↚ +1
+
+==>
+
+Program(Binding(Identifier,Glyph,Integer))
+
+# References
+
+Square ← ×.
+SumOfSquares ← /+ Square
+
+==>
+
+Program(Binding(Identifier,Glyph,Glyph),Binding(Identifier,Glyph,Glyph,Identifier))
+
+# Names written out
+
+ReverseString ← reverse
+
+==>
+
+Program(Binding(Identifier,Identifier))
+
+# Subscripted names
+
+D₆ ← +₁⌊×₆⚂
+Score₁ ← D₆
+
+==>
+
+Program(Binding(Identifier,Glyph,Subscript,Glyph,Glyph,Subscript,Glyph),Binding(Identifier,Identifier))
+
+# Macros
+
+Join! ← ⨬⊂^0◡(±×∩⧻)
+F ← Join!$"_ _"
+
+==>
+
+Program(Binding(Identifier,Glyph,Glyph,Placeholder,Glyph,Inline(Glyph,Glyph,Glyph,Glyph)),Binding(Identifier,Identifier,String))
+
+# Labels
+
+Zget ← $zget⍣get0
+
+==>
+
+Program(Binding(Identifier,Label,Glyph,Identifier,Integer))
