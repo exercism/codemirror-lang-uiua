@@ -7,6 +7,11 @@ import {
   indentNodeProp,
 } from "@codemirror/language";
 import { styleTags, tags as t } from "@lezer/highlight";
+import {
+  localCompletionSource,
+  primitiveCompletionSource,
+  snippetCompletionSource,
+} from "./complete";
 
 export const uiuaLanguage = LRLanguage.define({
   name: "uiua",
@@ -62,6 +67,18 @@ export const uiuaLanguage = LRLanguage.define({
   },
 });
 
+export {
+  localCompletionSource,
+  primitiveCompletionSource,
+  snippetCompletionSource,
+  primitiveCompletions,
+  snippets,
+} from "./complete";
+
 export function uiua() {
-  return new LanguageSupport(uiuaLanguage);
+  return new LanguageSupport(uiuaLanguage, [
+    uiuaLanguage.data.of({ autocomplete: localCompletionSource }),
+    uiuaLanguage.data.of({ autocomplete: primitiveCompletionSource }),
+    uiuaLanguage.data.of({ autocomplete: snippetCompletionSource }),
+  ]);
 }
