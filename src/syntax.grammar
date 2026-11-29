@@ -4,9 +4,14 @@
 
 lines { (statement? newline)* statement? }
 
-statement {
+statement { scopedStatement | TestScope }
+
+scopedStatement {
   expression+ |
-  Binding
+  Binding |
+  Module |
+  DataDefinition |
+  Import
 }
 
 expression {
@@ -20,6 +25,7 @@ term {
   number |
   Glyph Subscript? |
   Identifier |
+  ModuleAccess |
   Placeholder |
   Label |
   Inline
@@ -38,6 +44,21 @@ Char { hexChar | unicodeChar | escapeChar | char }
 Binding { Identifier bindArrow Signature? expression* }
 
 bindArrow { "←" | "↚" }
+
+ModuleAccess { Identifier ("~" Identifier)+ }
+
+Module { "┌─╴" Identifier? newline lines "└─╴" }
+
+TestScope { "---" newline (scopedStatement? newline)* "---" }
+
+DataDefinition { "~" Identifier? Fields }
+
+Fields {
+  "[" (Identifier | newline)* "]" |
+  "{" (Identifier | newline)* "}"
+}
+
+Import { "~" String ("~" Identifier*)? }
 
 Inline { "(" Signature? (expression | newline | "|")* ")" }
 
