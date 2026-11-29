@@ -1,0 +1,44 @@
+# Module
+
+┌─╴Queen
+  Row ← ⊢
+  CanAttack ← ↥=0⊃/×/=⌵-
+└─╴
+Row ← Queen~Row
+
+==>
+
+Program(
+  Module(Identifier,Binding(Identifier,Glyph),Binding(Identifier,Glyph,Glyph,Integer,Glyph,Glyph,Glyph,Glyph,Glyph,Glyph,Glyph)),
+  Binding(Identifier,ModuleAccess(Identifier,Identifier)))
+
+# Data definition
+
+~Point {X Y}
+┌─╴Character
+  ~ [Strength Dexterity]
+└─╴
+
+==>
+
+Program(
+  DataDefinition(Identifier,Fields(Identifier,Identifier)),
+  Module(Identifier,DataDefinition(Fields(Identifier,Identifier))))
+
+# Import
+
+~ "git: github.com/uiua-lang/example" ~ Foo Bar
+
+==>
+
+Program(Import(String,Identifier,Identifier))
+
+# Test scope
+
+---
+⍤.≍ 4 Square 2
+---
+
+==>
+
+Program(TestScope(Glyph,Glyph,Glyph,Integer,Identifier,Integer))
