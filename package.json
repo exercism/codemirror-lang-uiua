@@ -7,7 +7,7 @@
     "email": "erik_schierboom@hotmail.com"
   },
   "scripts": {
-    "prepare": "bun run rollup -c",
+    "prepare": "bun --bun rollup -c",
     "dev": "vite"
   },
   "type": "module",
