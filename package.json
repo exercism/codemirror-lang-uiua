@@ -1,6 +1,6 @@
 {
   "name": "@exercism/codemirror-lang-uiua",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Uiua language support for CodeMirror",
   "author": {
     "name": "Erik Schierboom",
@@ -41,5 +41,9 @@
     "unplugin-lezer": "^1.0.1",
     "vite": "^5.4.11"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/exercism/codemirror-lang-uiua.git"
+  }
 }
